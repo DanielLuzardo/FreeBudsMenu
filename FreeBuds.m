@@ -2,6 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #import <IOBluetooth/IOBluetooth.h>
 
+#import <ServiceManagement/ServiceManagement.h>
 #import "Controls.h"
 static NSArray *levels(const uint8_t *p, NSUInteger n) {
     NSData *value=fields(p,n)[@2];
@@ -12,6 +13,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
 #import "Panel.h"
 @interface Monitor : NSObject <NSMenuDelegate, NSApplicationDelegate, IOBluetoothRFCOMMChannelDelegate> {
     NSMutableArray<NSMenuItem *> *controls;
+    NSMenuItem *loginItem;
     NSStatusItem *bar;
     BudPanel *panel;
     NSArray *reading;
@@ -37,6 +39,9 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     [self addControls:menu];
     [menu addItemWithTitle:@"Refresh" action:@selector(refresh) keyEquivalent:@"r"].target=self;
     [menu addItemWithTitle:@"Bluetooth Settings…" action:@selector(settings) keyEquivalent:@""].target=self;
+    [menu addItem:NSMenuItem.separatorItem];
+    loginItem=[menu addItemWithTitle:@"Launch at Login" action:@selector(toggleLogin:) keyEquivalent:@""];
+    loginItem.target=self;
     [menu addItemWithTitle:@"Quit FreeBuds" action:@selector(terminate:) keyEquivalent:@"q"];
     buffer=[NSMutableData data];
     NSTimer *poll=[NSTimer scheduledTimerWithTimeInterval:10 repeats:YES block:^(NSTimer *t){
@@ -45,7 +50,30 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     poll.tolerance=1;
     [self refresh];
 }
+-(void)toggleLogin:(id)sender {
+    SMAppService *service=SMAppService.mainAppService;
+    if(service.status==SMAppServiceStatusRequiresApproval){
+        [SMAppService openSystemSettingsLoginItems];
+        return;
+    }
+    NSError *error=nil;
+    BOOL enabled=service.status==SMAppServiceStatusEnabled;
+    BOOL success=enabled ? [service unregisterAndReturnError:&error] : [service registerAndReturnError:&error];
+    if(!success){
+        NSAlert *alert=[NSAlert new];
+        alert.messageText=@"Couldn’t change Launch at Login";
+        alert.informativeText=error.localizedDescription ?: @"Check Login Items in System Settings.";
+        [alert addButtonWithTitle:@"OK"];
+        [alert addButtonWithTitle:@"Open Login Items"];
+        if([alert runModal]==NSAlertSecondButtonReturn) [SMAppService openSystemSettingsLoginItems];
+    }else if(service.status==SMAppServiceStatusRequiresApproval){
+        [SMAppService openSystemSettingsLoginItems];
+    }
+}
 -(void)menuNeedsUpdate:(NSMenu *)menu {
+    SMAppServiceStatus status=SMAppService.mainAppService.status;
+    loginItem.state=status==SMAppServiceStatusEnabled ? NSControlStateValueOn:NSControlStateValueOff;
+    loginItem.title=status==SMAppServiceStatusRequiresApproval ? @"Launch at Login — Approval Required…" : @"Launch at Login";
     if(panel) return;
     panel=[[BudPanel alloc] initWithFrame:NSMakeRect(0,0,300,223)];
     panel.toolTip=@"To refresh the case battery, leave one earbud inside with the lid open.";
@@ -140,6 +168,10 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
 @end
 int main(int argc,char **argv){
     @autoreleasepool {
+        if(argc==2 && !strcmp(argv[1],"--login-status")){
+            printf("Launch at Login: %s\n",SMAppService.mainAppService.status==SMAppServiceStatusEnabled?"enabled":"inactive");
+            return 0;
+        }
         if(argc>1 && !strcmp(argv[1],"--test")){
             uint8_t p[]={90,0,20,0,1,8,1,1,97,2,3,97,97,23,3,3,0,0,0,4,2,20,10,92,135};
             NSArray *a=levels(p,sizeof(p));

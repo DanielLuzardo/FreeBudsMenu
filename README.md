@@ -35,7 +35,7 @@ open FreeBuds.app
 2. Allow Bluetooth access when FreeBuds Menu asks.
 3. Click the **earbuds icon** in the menu bar.
 
-To launch automatically, move `FreeBuds.app` to Applications and add it to **Open at Login** in System Settings. Keep only one copy running.
+Keep one copy of `FreeBuds.app` in a permanent location such as Applications. Choose **Launch at Login** in the menu to start it automatically. A checkmark means it is enabled. Choose it again to turn it off. If macOS requests approval, allow FreeBuds in Login Items.
 
 ## Controls
 
