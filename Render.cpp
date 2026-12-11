@@ -90,8 +90,7 @@ static V local(V p,int part,float a){
         p.xz=rot(p.xz,a-.10f);
     }else{
         if(part) p.x=-p.x;
-        p.xy=rot(p.xy,part?-.18f:-.74f);
-        p.xz=rot(p.xz,a+.22f);
+        p.xz=rot(p.xz,a+.22f)-P{5,1.5f};
     }
     return p;
 }
@@ -100,8 +99,8 @@ static void render(unsigned char *pixels,float angle){
     for(int k=2;k>=0;k--){
         bool c=k==2;
         float scale=c?.68f:.46f;
-        P center=c?P{3,-9}:(k?P{1,18}:P{-9,16});
-        V eye=local(V{0,0,1},k,angle);
+        P center=c?P{3,-9}:P{0,19};
+        V eye=local(V{0,0,1},k,angle)-local(V{},k,angle);
         for(int j=0;j<H;j++)for(int i=k*192;i<(k+1)*192;i++){
             P pt=P{i+.5f-k*192-96,H/2-j-.5f}*scale-center;
             if(simd_length(pt)>(c?65:56) || (!c && pt.y>20)) continue;
