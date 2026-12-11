@@ -30,14 +30,14 @@ static NSBezierPath *shape(double x,double y,double w,double h,double r){
 }
 -(void)drawRect:(NSRect)rect {
     NSColor *ink=NSColor.labelColor, *muted=NSColor.secondaryLabelColor;
-    label(@"HUAWEI FreeBuds SE 2",150,183,[NSFont boldSystemFontOfSize:15],ink);
-    label(_status,150,164,[NSFont systemFontOfSize:11],muted);
+    label(@"HUAWEI FreeBuds SE 2",150,295,[NSFont boldSystemFontOfSize:15],ink);
+    label(_status,150,276,[NSFont systemFontOfSize:11],muted);
     double elapsed=NSProcessInfo.processInfo.systemUptime-_start;
     int index=(_start>0 && elapsed<2.0)?(int)(elapsed*30):0;
     NSString *name=[NSString stringWithFormat:@"turn%02d",index];
     NSURL *url=[NSBundle.mainBundle URLForResource:name withExtension:@"png"];
     NSImage *frame=[[NSImage alloc] initWithContentsOfURL:url];
-    [frame drawInRect:NSMakeRect(6,76,288,88)];
+    [frame drawInRect:NSMakeRect(60,76,180,200)];
     for(int i=0;i<3;i++){
         double x=54+96*i;
         label(@[@"Left",@"Right",@"Case"][i],x,59,[NSFont systemFontOfSize:12],muted);
