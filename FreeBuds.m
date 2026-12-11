@@ -2,22 +2,16 @@
 #import <Cocoa/Cocoa.h>
 #import <IOBluetooth/IOBluetooth.h>
 
+#import "Controls.h"
 static NSArray *levels(const uint8_t *p, NSUInteger n) {
-    if(n<8 || p[0]!=90 || p[1]*256+p[2]+5!=n || p[3] || p[4]!=1 || (p[5]!=8 && p[5]!=39)) return nil;
-    uint16_t crc=0;
-    for(int i=0;i<n-2;i++){
-        crc^=p[i]<<8;
-        for(int j=0;j<8;j++) crc=(crc<<1)^((crc&0x8000)?0x1021:0);
-    }
-    if(crc!=p[n-2]*256+p[n-1]) return nil;
-    for(int i=6;i+2<=n-2;i+=2+p[i+1]){
-        if(i+2+p[i+1]>n-2) break;
-        if(p[i]==2 && p[i+1]==3) return @[@(p[i+2]),@(p[i+3]),@(p[i+4])];
-    }
-    return nil;
+    NSData *value=fields(p,n)[@2];
+    if(value.length!=3 || p[4]!=1 || (p[5]!=8 && p[5]!=39)) return nil;
+    const uint8_t *v=value.bytes;
+    return @[@(v[0]),@(v[1]),@(v[2])];
 }
 #import "Panel.h"
 @interface Monitor : NSObject <NSMenuDelegate, NSApplicationDelegate, IOBluetoothRFCOMMChannelDelegate> {
+    NSMutableArray<NSMenuItem *> *controls;
     NSStatusItem *bar;
     BudPanel *panel;
     NSArray *reading;
@@ -29,6 +23,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
 }
 @end
 @implementation Monitor
+#import "Controls.inc"
 -(void)applicationDidFinishLaunching:(NSNotification *)note {
     bar=[NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
     bar.button.image=[NSImage imageWithSystemSymbolName:@"airpods" accessibilityDescription:@"FreeBuds"] ?: [NSImage imageWithSystemSymbolName:@"headphones" accessibilityDescription:@"FreeBuds"];
@@ -39,6 +34,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     bar.menu=menu;
     [menu addItemWithTitle:@"FreeBuds" action:nil keyEquivalent:@""];
     [menu addItem:NSMenuItem.separatorItem];
+    [self addControls:menu];
     [menu addItemWithTitle:@"Actualizar" action:@selector(refresh) keyEquivalent:@"r"].target=self;
     [menu addItemWithTitle:@"Ajustes de Bluetooth…" action:@selector(settings) keyEquivalent:@""].target=self;
     [menu addItemWithTitle:@"Salir" action:@selector(terminate:) keyEquivalent:@"q"];
@@ -56,6 +52,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     [self updatePanel];
     [menu itemAtIndex:0].view=panel;
     if(!link || ready) [self refresh];
+    if(ready) [self readSettings];
 }
 -(void)menuDidClose:(NSMenu *)menu {
     [panel.timer invalidate];
@@ -84,6 +81,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     [link closeChannel];
     link=nil;
     last=nil;
+    [self resetControls];
     ready=NO;
     buffer.length=0;
 }
@@ -113,6 +111,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     if(c!=link) return;
     if(status){ [self disconnect]; [self show:nil status:@"Sin conexión · Reintentando…"]; return; }
     ready=YES;
+    [self readSettings];
     last=[NSDate dateWithTimeIntervalSinceNow:-40];
     [self query];
 }
@@ -127,6 +126,9 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
         NSUInteger n=p[1]*256+p[2]+5;
         if(p[0]!=90 || n>4096 || n<8) n=1;
         if(buffer.length<n) break;
+        if(n>=8 && (p[4]!=1 || (p[5]!=8 && p[5]!=39))){
+            [self receiveSettings:p[4]*256+p[5] fields:fields(p,n)];
+        }
         NSArray *a=levels(p,n);
         if(a){
             last=NSDate.date;
@@ -142,6 +144,14 @@ int main(int argc,char **argv){
             uint8_t p[]={90,0,20,0,1,8,1,1,97,2,3,97,97,23,3,3,0,0,0,4,2,20,10,92,135};
             NSArray *a=levels(p,sizeof(p));
             NSLog(@"%@",a);
+            if(![packet(0x108,@[@1,@0,@2,@0,@3,@0]) isEqual:
+                [NSData dataWithBytes:(uint8_t[]){90,0,9,0,1,8,1,0,2,0,3,0,251,185} length:14]]) return 2;
+            for(NSNumber *number in @[@(EQ),@(Lag),@(DoubleTap),@(TripleTap)]){
+                int cmd=number.intValue;
+                NSData *d=change(cmd,2,1);
+                const uint8_t *b=d.bytes;
+                if(b[4]*256+b[5]!=(cmd==Lag?cmd:cmd-1) || !fields(b,d.length)[cmd>=0x200?@1:@2]) return 3;
+            }
             p[11]++;
             return ![a isEqual:@[@97,@97,@23]] || levels(p,sizeof(p))!=nil;
         }
