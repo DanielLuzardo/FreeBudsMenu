@@ -1,6 +1,11 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p FreeBuds.app/Contents/MacOS
+mkdir -p FreeBuds.app/Contents/Resources
+renderer=$(mktemp -d /tmp/FreeBuds.XXXXXX)
+trap 'rm -f "$renderer/render"; rmdir "$renderer"' EXIT
+clang++ -O3 -std=c++17 -fblocks Render.cpp -framework CoreGraphics -framework ImageIO -framework CoreFoundation -o "$renderer/render"
+(cd FreeBuds.app/Contents/Resources && "$renderer/render")
 cp Info.plist FreeBuds.app/Contents/
 clang -Oz -Wl,-dead_strip -fobjc-arc -framework Cocoa -framework IOBluetooth FreeBuds.m -o FreeBuds.app/Contents/MacOS/FreeBuds
 codesign --force --sign - FreeBuds.app

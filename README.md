@@ -1,4 +1,4 @@
-<img src="assets/freebuds-se-2.svg" width="200" alt="FreeBuds SE 2 earbuds and charging case">
+<img src="assets/rotation.gif" width="480" alt="FreeBuds SE 2 earbuds and charging case">
 
 # FreeBuds Menu
 
@@ -13,7 +13,9 @@ sh build.sh
 open FreeBuds.app
 ```
 
-The build script compiles the Objective-C app, signs it locally and runs Bluetooth packet tests. Close any other copy before launching. The tests cover message parsing and command encoding. They do not test a live Bluetooth connection.
+The build script renders a 60-frame turntable from the original 3D geometry in `Render.cpp`, then compiles the Objective-C app, signs it locally and runs Bluetooth packet tests. Close any other copy before launching. The tests cover message parsing and command encoding. They do not test a live Bluetooth connection.
+
+The menu plays one two-second rotation when opened. With Reduce Motion enabled, it shows a still frame. The models are approximations drawn from the product shape. No 3D rendering runs in the app.
 
 ## Connect your earbuds
 
