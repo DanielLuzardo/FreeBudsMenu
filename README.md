@@ -1,38 +1,84 @@
-<img src="assets/rotation.gif" width="480" alt="FreeBuds SE 2 earbuds and charging case">
+<h1 align="center">FreeBuds Menu</h1>
+<p align="center">
+  Check both earbuds and the charging case from your Mac’s menu bar.<br>
+  <strong>HUAWEI FreeBuds SE 2</strong> · Native macOS app · Bluetooth
+</p>
 
-# FreeBuds Menu
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
 
-A lightweight macOS menu bar app for HUAWEI FreeBuds SE 2. Click the earbuds icon to check the left earbud, right earbud and charging case separately. The app runs without a Dock icon.
+<p align="center">
+  <img src="assets/panel-light.png" width="316" alt="Light mode battery panel showing 97% left, 97% right and 23% case">
+  &nbsp;
+  <img src="assets/panel-dark.png" width="316" alt="Dark mode battery panel showing 76% left, 72% right and 18% case">
+</p>
+<p align="center"><sub>Light and dark previews rendered with the app’s native panel and sample readings.</sub></p>
 
-## Build and run
+Click the earbuds icon to see three separate battery levels, switch sound presets or change what a tap does. Close the menu and only the icon remains. FreeBuds Menu stays out of the Dock.
 
-Install the Xcode Command Line Tools, then run these commands from the repository root.
+## Quick start
+
+You’ll need a Mac with Bluetooth, a pair of **FreeBuds SE 2** and the Xcode Command Line Tools. If you need the tools, run `xcode-select --install` and finish the installer first.
 
 ```sh
+git clone https://github.com/DanielLuzardo/FreeBudsMenu.git
+cd FreeBudsMenu
 sh build.sh
 open FreeBuds.app
 ```
 
-The build script renders a 60-frame turntable from the original 3D geometry in `Render.cpp`, then compiles the Objective-C app, signs it locally and runs Bluetooth packet tests. Close any other copy before launching. The tests cover message parsing and command encoding. They do not test a live Bluetooth connection.
+1. Connect the earbuds in **System Settings → Bluetooth**.
+2. Allow Bluetooth access when FreeBuds Menu asks.
+3. Click the **earbuds icon** in the menu bar.
 
-The menu plays one two-second rotation when opened. With Reduce Motion enabled, it shows a still frame. The models are approximations drawn from the product shape. No 3D rendering runs in the app.
-
-## Connect your earbuds
-
-Pair your FreeBuds with your Mac and allow Bluetooth access when prompted. Keep “FreeBuds SE 2” in the Bluetooth device name so the app can find them.
-
-The case shows its last reported charge. To refresh it, leave one earbud in the case with the lid open. A dash means the reading is missing or zero. Closing the lid can cause an earbud to report zero even when it still has power.
+To launch automatically, move `FreeBuds.app` to Applications and add it to **Open at Login** in System Settings. Keep only one copy running.
 
 ## Controls
 
-- **Sound** offers Default, Bass Boost, Treble Boost and Voice Boost.
-- **Low Latency** lets you toggle low-latency mode.
-- **Gestures** lets you assign double and triple taps separately for each earbud and configure double taps for calls.
+| Menu item | What you can do |
+| --- | --- |
+| **Sound** | Choose Default, Bass Boost, Treble Boost or Voice Boost. |
+| **Low Latency** | Turn low-latency mode on or off. |
+| **Gestures** | Assign double and triple taps separately for each earbud. Set how double taps handle calls. |
+| **Refresh** | Request a fresh battery reading. |
 
-Controls become available when the earbuds report their settings. After a change, the app reads the setting again and marks the value returned by the earbuds. No preset is applied automatically. Long presses are omitted because support is unverified on this model.
+Controls become available as the earbuds report their settings. After a change, the app reads the setting again and checks the value the earbuds return. It never applies a preset automatically.
 
-## References and artwork
+## Troubleshooting
 
-The Bluetooth implementation uses RFCOMM channel 1. See the [SE 2 protocol captures](https://github.com/ncr/omarchy-headphones/blob/main/PROTOCOL.md), the [OpenFreebuds SE 2 profile](https://github.com/melianmiko/OpenFreebuds/blob/main/openfreebuds/driver/huawei/driver/per_model/buds_se_2.py) and its [command handlers](https://github.com/melianmiko/OpenFreebuds/tree/main/openfreebuds/driver/huawei/handler).
+**Why hasn’t the case percentage changed?**<br>
+The earbuds relay the last charge reported by the case. Leave one earbud inside with the lid open, then click **Refresh**.
 
-The [earbuds illustration](assets/freebuds-se-2.svg) was drawn for this independent project. The menu bar uses an Apple system symbol. See [Huawei’s FreeBuds SE 2 product gallery](https://consumer.huawei.com/en/headphones/freebuds-se-2/) for official photos and colour options. This project is unaffiliated with Huawei.
+**What does a dash mean?**<br>
+A reading is missing or the device reported zero. Closing the lid can cause an earbud to report zero even when it still has power.
+
+**Why can’t the app find my earbuds?**<br>
+Check that they’re connected to this Mac, that Bluetooth access is allowed and that their Bluetooth name contains “FreeBuds SE 2”.
+
+## How it works
+
+<p align="center">
+  <img src="assets/rotation.gif" width="432" alt="Two upright earbuds and an open charging case rotating independently">
+  <br><sub>The preview loops. The app plays one two-second rotation each time the menu opens.</sub>
+</p>
+
+[Render.cpp](Render.cpp) generates 60 frames from custom 3D models at build time. The app plays them on demand and shows a still frame when **Reduce Motion** is enabled.
+
+The [build script](build.sh) compiles the Objective-C app, signs it locally and runs tests for packet parsing and command encoding. Testing the Bluetooth connection and device settings requires physical earbuds. Long-press controls are omitted because support is unverified for this model.
+
+<details>
+<summary>Protocol references and artwork</summary>
+
+The app communicates directly over Bluetooth RFCOMM channel 1. The implementation draws on [SE 2 protocol captures](https://github.com/ncr/omarchy-headphones/blob/main/PROTOCOL.md), the [OpenFreebuds SE 2 profile](https://github.com/melianmiko/OpenFreebuds/blob/main/openfreebuds/driver/huawei/driver/per_model/buds_se_2.py) and its [command handlers](https://github.com/melianmiko/OpenFreebuds/tree/main/openfreebuds/driver/huawei/handler).
+
+The [vector illustration](assets/freebuds-se-2.svg) and 3D models were made for this project. The menu bar uses an Apple system symbol. Visit [Huawei’s product gallery](https://consumer.huawei.com/en/headphones/freebuds-se-2/) for official photos.
+
+</details>
+
+---
+
+<sub>FreeBuds Menu is an independent project unaffiliated with Huawei.</sub>
