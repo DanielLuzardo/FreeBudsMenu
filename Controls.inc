@@ -1,14 +1,14 @@
 -(void)addControls:(NSMenu *)menu {
     controls=[NSMutableArray array];
-    NSArray *tap=@[@1,@"Reproducir o pausar",@2,@"Siguiente pista",@7,@"Pista anterior",@0,@"Asistente",@255,@"Desactivar"];
+    NSArray *tap=@[@1,@"Play or Pause",@2,@"Next Track",@7,@"Previous Track",@0,@"Voice Assistant",@255,@"Disable"];
     NSArray *groups=@[
-        @[@"Sonido",@(EQ),@2,@[@1,@"Predeterminado",@2,@"Realzar graves",@3,@"Realzar agudos",@9,@"Realzar voces"]],
-        @[@"Baja latencia",@(Lag),@2,@[@1,@"Activada",@0,@"Desactivada"]],
-        @[@"Doble toque · Izquierdo",@(DoubleTap),@1,tap],
-        @[@"Doble toque · Derecho",@(DoubleTap),@2,tap],
-        @[@"Doble toque · Llamadas",@(DoubleTap),@4,@[@0,@"Responder",@255,@"Desactivar"]],
-        @[@"Triple toque · Izquierdo",@(TripleTap),@1,tap],
-        @[@"Triple toque · Derecho",@(TripleTap),@2,tap]];
+        @[@"Sound",@(EQ),@2,@[@1,@"Default",@2,@"Bass Boost",@3,@"Treble Boost",@9,@"Voice Boost"]],
+        @[@"Low Latency",@(Lag),@2,@[@1,@"On",@0,@"Off"]],
+        @[@"Double Tap · Left",@(DoubleTap),@1,tap],
+        @[@"Double Tap · Right",@(DoubleTap),@2,tap],
+        @[@"Double Tap · Calls",@(DoubleTap),@4,@[@0,@"Answer",@255,@"Disable"]],
+        @[@"Triple Tap · Left",@(TripleTap),@1,tap],
+        @[@"Triple Tap · Right",@(TripleTap),@2,tap]];
     NSMenu *gestures=[NSMenu new];
     for(NSArray *g in groups){
         NSMenu *parent=[g[1] intValue]<0x200?gestures:menu;
@@ -24,7 +24,7 @@
             [controls addObject:item];
         }
     }
-    [menu addItemWithTitle:@"Gestos" action:nil keyEquivalent:@""].submenu=gestures;
+    [menu addItemWithTitle:@"Gestures" action:nil keyEquivalent:@""].submenu=gestures;
     [menu addItem:NSMenuItem.separatorItem];
 }
 -(void)resetControls {
@@ -47,7 +47,7 @@
     if(!ready || !data) return;
     if([link writeSync:(void *)data.bytes length:(UInt16)data.length]!=0){
         [self disconnect];
-        [self show:nil status:@"Error de Bluetooth · Reintentando…"];
+        [self show:nil status:@"Bluetooth error · Retrying…"];
     }
 }
 -(void)readSettings {

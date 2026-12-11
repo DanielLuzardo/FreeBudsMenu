@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120" role="img" aria-label="Two white earbuds and their charging case">
+  <defs>
+    <linearGradient id="shell" x2=".95" y2=".3">
+      <stop stop-color="#b6c8dc"/><stop offset=".32" stop-color="#fff"/><stop offset=".72" stop-color="#f2f7fc"/><stop offset="1" stop-color="#b9c9dc"/>
+    </linearGradient>
+    <g id="bud" transform="translate(30 34) rotate(14)">
+      <path fill="url(#shell)" stroke="#91a6bf" d="M-10 0Q-10-17 8-17C36-17 36 13 13 15Q6 16 6 25V56A8 8 0 0 1-10 56Z"/>
+      <ellipse cx="22" cy="-2" rx="4" ry="9" fill="#243042"/>
+      <rect x="-3" y="-10" width="11" height="3" rx="1.5" fill="#344358"/>
+      <circle cx="-2" cy="56" r="1.6" fill="#344358"/>
+    </g>
+  </defs>
+  <use href="#bud"/><use href="#bud" transform="translate(240 0) scale(-1 1)"/>
+  <rect x="68" y="32" width="104" height="77" rx="32" fill="url(#shell)" stroke="#91a6bf"/>
+  <path d="M69 58Q120 61 171 58" fill="none" stroke="#718396"/>
+  <circle cx="120" cy="74" r="2.4" fill="#28b77c"/>
+</svg>

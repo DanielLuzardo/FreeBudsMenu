@@ -1,28 +1,36 @@
+<img src="assets/freebuds-se-2.svg" width="200" alt="FreeBuds SE 2 earbuds and charging case">
+
 # FreeBuds Menu
 
-App independiente de barra de menús para consultar la batería de los HUAWEI FreeBuds SE 2 en macOS. El desplegable muestra ambos auriculares y la última carga comunicada por la caja.
+A lightweight macOS menu bar app for HUAWEI FreeBuds SE 2. Click the earbuds icon to check the left earbud, right earbud and charging case separately. The app runs without a Dock icon.
 
-## Compilación y uso
+## Build and run
 
-Con las herramientas de línea de comandos de Xcode instaladas, ejecuta desde el repositorio:
+Install the Xcode Command Line Tools, then run these commands from the repository root.
 
 ```sh
 sh build.sh
 open FreeBuds.app
 ```
 
-El script compila, firma localmente y comprueba el lector de mensajes con una captura y una variante corrupta. Cierra cualquier otra copia antes de abrir la aplicación.
+The build script compiles the Objective-C app, signs it locally and runs Bluetooth packet tests. Close any other copy before launching. The tests cover message parsing and command encoding. They do not test a live Bluetooth connection.
 
-Conecta los auriculares al Mac y permite el acceso a Bluetooth. La detección requiere que el nombre contenga «FreeBuds SE 2». Para actualizar la caja deja un auricular dentro con la tapa abierta. Un guion indica una lectura ausente o cero, ya que el dispositivo también puede enviar cero al cerrar la tapa.
+## Connect your earbuds
 
-La consulta utiliza el canal RFCOMM 1 según las [capturas del protocolo SE 2](https://github.com/ncr/omarchy-headphones/blob/main/PROTOCOL.md). La prueba incluida no verifica la conexión física.
+Pair your FreeBuds with your Mac and allow Bluetooth access when prompted. Keep “FreeBuds SE 2” in the Bluetooth device name so the app can find them.
 
-## Controles de los SE 2
+The case shows its last reported charge. To refresh it, leave one earbud in the case with the lid open. A dash means the reading is missing or zero. Closing the lid can cause an earbud to report zero even when it still has power.
 
-- Sonido predeterminado, graves, agudos y voces.
-- Baja latencia.
-- Doble y triple toque por auricular y doble toque para llamadas.
+## Controls
 
-La app habilita las opciones al recibir datos del dispositivo. Tras un cambio vuelve a consultar el valor y solo marca el que recibe. Una opción sin marcar puede indicar que aún no ha llegado la respuesta. No se aplica ningún perfil automáticamente.
+- **Sound** offers Default, Bass Boost, Treble Boost and Voice Boost.
+- **Low Latency** lets you toggle low-latency mode.
+- **Gestures** lets you assign double and triple taps separately for each earbud and configure double taps for calls.
 
-Implementación en Objective-C basada en los identificadores de protocolo del [perfil SE 2 de OpenFreebuds](https://github.com/melianmiko/OpenFreebuds/blob/main/openfreebuds/driver/huawei/driver/per_model/buds_se_2.py) y sus [controladores](https://github.com/melianmiko/OpenFreebuds/tree/main/openfreebuds/driver/huawei/handler). Se omite la pulsación larga por falta de verificación para este modelo.
+Controls become available when the earbuds report their settings. After a change, the app reads the setting again and marks the value returned by the earbuds. No preset is applied automatically. Long presses are omitted because support is unverified on this model.
+
+## References and artwork
+
+The Bluetooth implementation uses RFCOMM channel 1. See the [SE 2 protocol captures](https://github.com/ncr/omarchy-headphones/blob/main/PROTOCOL.md), the [OpenFreebuds SE 2 profile](https://github.com/melianmiko/OpenFreebuds/blob/main/openfreebuds/driver/huawei/driver/per_model/buds_se_2.py) and its [command handlers](https://github.com/melianmiko/OpenFreebuds/tree/main/openfreebuds/driver/huawei/handler).
+
+The [earbuds illustration](assets/freebuds-se-2.svg) was drawn for this independent project. The menu bar uses an Apple system symbol. See [Huawei’s FreeBuds SE 2 product gallery](https://consumer.huawei.com/en/headphones/freebuds-se-2/) for official photos and colour options. This project is unaffiliated with Huawei.

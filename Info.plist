@@ -6,5 +6,5 @@
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
-<key>NSBluetoothAlwaysUsageDescription</key><string>Leer la batería de los FreeBuds SE 2 y de su caja.</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>FreeBuds uses Bluetooth to read earbud and case battery levels and apply your sound and gesture settings.</string>
 </dict></plist>

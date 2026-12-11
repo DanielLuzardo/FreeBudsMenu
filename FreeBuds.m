@@ -35,9 +35,9 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     [menu addItemWithTitle:@"FreeBuds" action:nil keyEquivalent:@""];
     [menu addItem:NSMenuItem.separatorItem];
     [self addControls:menu];
-    [menu addItemWithTitle:@"Actualizar" action:@selector(refresh) keyEquivalent:@"r"].target=self;
-    [menu addItemWithTitle:@"Ajustes de Bluetooth…" action:@selector(settings) keyEquivalent:@""].target=self;
-    [menu addItemWithTitle:@"Salir" action:@selector(terminate:) keyEquivalent:@"q"];
+    [menu addItemWithTitle:@"Refresh" action:@selector(refresh) keyEquivalent:@"r"].target=self;
+    [menu addItemWithTitle:@"Bluetooth Settings…" action:@selector(settings) keyEquivalent:@""].target=self;
+    [menu addItemWithTitle:@"Quit FreeBuds" action:@selector(terminate:) keyEquivalent:@"q"];
     buffer=[NSMutableData data];
     NSTimer *poll=[NSTimer scheduledTimerWithTimeInterval:10 repeats:YES block:^(NSTimer *t){
         if(!self->last || self->last.timeIntervalSinceNow < -29) [self refresh];
@@ -48,7 +48,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
 -(void)menuNeedsUpdate:(NSMenu *)menu {
     if(panel) return;
     panel=[[BudPanel alloc] initWithFrame:NSMakeRect(0,0,300,215)];
-    panel.toolTip=@"Para actualizar la caja, deja un auricular dentro con la tapa abierta.";
+    panel.toolTip=@"To refresh the case battery, leave one earbud inside with the lid open.";
     [self updatePanel];
     [menu itemAtIndex:0].view=panel;
     if(!link || ready) [self refresh];
@@ -72,7 +72,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
 }
 -(void)updatePanel {
     if(!panel) return;
-    panel.status=reading ? [@"Lectura a las " stringByAppendingString:[NSDateFormatter localizedStringFromDate:last dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]] : message;
+    panel.status=reading ? [@"Updated at " stringByAppendingString:[NSDateFormatter localizedStringFromDate:last dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]] : message;
     panel.values=reading;
     panel.needsDisplay=YES;
 }
@@ -91,32 +91,32 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
     for(IOBluetoothDevice *d in IOBluetoothDevice.pairedDevices){
         NSString *name=[d.name.lowercaseString stringByReplacingOccurrencesOfString:@" " withString:@""];
         if(![name containsString:@"freebudsse2"] || !d.isConnected) continue;
-        [self show:nil status:@"Leyendo batería…"];
+        [self show:nil status:@"Reading battery levels…"];
         IOBluetoothRFCOMMChannel *channel=nil;
         IOReturn result=[d openRFCOMMChannelAsync:&channel withChannelID:1 delegate:self];
-        if(result) [self show:nil status:@"No se pudo abrir el canal Bluetooth"];
+        if(result) [self show:nil status:@"Couldn’t open the Bluetooth channel"];
         else link=channel;
         return;
     }
-    [self show:nil status:@"Conecta los FreeBuds al Mac"];
+    [self show:nil status:@"Connect your FreeBuds to this Mac"];
 }
 -(void)query {
     static uint8_t q[]={90,0,9,0,1,8,1,0,2,0,3,0,251,185};
     if([link writeAsync:q length:sizeof(q) refcon:NULL]!=0){
         [self disconnect];
-        [self show:nil status:@"Error de lectura · Reintentando…"];
+        [self show:nil status:@"Read failed · Retrying…"];
     }
 }
 -(void)rfcommChannelOpenComplete:(IOBluetoothRFCOMMChannel *)c status:(IOReturn)status {
     if(c!=link) return;
-    if(status){ [self disconnect]; [self show:nil status:@"Sin conexión · Reintentando…"]; return; }
+    if(status){ [self disconnect]; [self show:nil status:@"Connection failed · Retrying…"]; return; }
     ready=YES;
     [self readSettings];
     last=[NSDate dateWithTimeIntervalSinceNow:-40];
     [self query];
 }
 -(void)rfcommChannelClosed:(IOBluetoothRFCOMMChannel *)c {
-    if(c==link){ link=nil; [self disconnect]; [self show:nil status:@"Desconectados"]; }
+    if(c==link){ link=nil; [self disconnect]; [self show:nil status:@"Disconnected"]; }
 }
 -(void)rfcommChannelData:(IOBluetoothRFCOMMChannel *)c data:(void *)data length:(size_t)length {
     if(c!=link) return;

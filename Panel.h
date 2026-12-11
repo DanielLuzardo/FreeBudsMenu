@@ -64,7 +64,7 @@ static void pearl(NSBezierPath *path,double angle){
             label(@"HUAWEI",0,21,[NSFont boldSystemFontOfSize:6],NSColor.darkGrayColor);
         }
         [NSGraphicsContext restoreGraphicsState];
-        label(@[@"Izquierdo",@"Derecho",@"Caja"][i],x,59,[NSFont systemFontOfSize:12],muted);
+        label(@[@"Left",@"Right",@"Case"][i],x,59,[NSFont systemFontOfSize:12],muted);
         int n=[_values[i] intValue];
         BOOL valid=n>0 && n<=100;
         label(valid?[NSString stringWithFormat:@"%d%%",n]:@"—",x,34,[NSFont monospacedDigitSystemFontOfSize:18 weight:NSFontWeightSemibold],ink);
