@@ -95,15 +95,15 @@ static V local(V p,int part,float a){
     }
     return p;
 }
-static constexpr int W=360,H=400;
+static constexpr int W=576,H=192;
 static void render(unsigned char *pixels,float angle){
     for(int k=2;k>=0;k--){
         bool c=k==2;
-        P center=c?P{5,-34}:(k?P{8,58}:P{-42,59});
-        if(!c) center.x+=(k?1:-1)*10*(1-cosf(angle));
+        float scale=c?.68f:.46f;
+        P center=c?P{3,-9}:(k?P{1,18}:P{-9,16});
         V eye=local(V{0,0,1},k,angle);
-        for(int j=0;j<H;j++)for(int i=0;i<W;i++){
-            P pt=P{(i+.5f-W/2)*.45f,(H/2-j-.5f)*.45f}-center;
+        for(int j=0;j<H;j++)for(int i=k*192;i<(k+1)*192;i++){
+            P pt=P{i+.5f-k*192-96,H/2-j-.5f}*scale-center;
             if(simd_length(pt)>(c?65:56) || (!c && pt.y>20)) continue;
             V sum={}; int hits=0;
             for(int sample=0;sample<4;sample++){

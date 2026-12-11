@@ -1,4 +1,4 @@
-<img src="assets/rotation.gif" width="260" alt="FreeBuds SE 2 earbuds and charging case">
+<img src="assets/rotation.gif" width="480" alt="FreeBuds SE 2 earbuds and charging case">
 
 # FreeBuds Menu
 

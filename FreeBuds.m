@@ -47,7 +47,7 @@ static NSArray *levels(const uint8_t *p, NSUInteger n) {
 }
 -(void)menuNeedsUpdate:(NSMenu *)menu {
     if(panel) return;
-    panel=[[BudPanel alloc] initWithFrame:NSMakeRect(0,0,300,327)];
+    panel=[[BudPanel alloc] initWithFrame:NSMakeRect(0,0,300,223)];
     panel.toolTip=@"To refresh the case battery, leave one earbud inside with the lid open.";
     [self updatePanel];
     [menu itemAtIndex:0].view=panel;
