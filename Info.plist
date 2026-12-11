@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>FreeBuds</string>
+<key>CFBundleName</key><string>FreeBuds</string>
+<key>CFBundleIdentifier</key><string>local.dani.FreeBudsMenu</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSUIElement</key><true/>
+<key>NSBluetoothAlwaysUsageDescription</key><string>Leer la batería de los FreeBuds SE 2 y de su caja.</string>
+</dict></plist>
