@@ -3,6 +3,7 @@
 <key>CFBundleExecutable</key><string>FreeBuds</string>
 <key>CFBundleName</key><string>FreeBuds</string>
 <key>CFBundleIdentifier</key><string>local.dani.FreeBudsMenu</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>

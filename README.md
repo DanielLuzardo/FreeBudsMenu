@@ -22,7 +22,7 @@ Click the earbuds icon to see three separate battery levels, switch sound preset
 
 ## Quick start
 
-You’ll need a Mac with Bluetooth, a pair of **FreeBuds SE 2** and the Xcode Command Line Tools. If you need the tools, run `xcode-select --install` and finish the installer first.
+You’ll need an Intel or Apple Silicon Mac running macOS Ventura 13 or later with Bluetooth, a pair of **FreeBuds SE 2** and the Xcode Command Line Tools. If you need the tools, run `xcode-select --install` and finish the installer first.
 
 ```sh
 git clone https://github.com/DanielLuzardo/FreeBudsMenu.git
