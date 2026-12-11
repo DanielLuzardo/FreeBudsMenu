@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>FreeBuds</string>
+<key>CFBundleIconFile</key><string>FreeBuds.icns</string>
 <key>CFBundleName</key><string>FreeBuds</string>
 <key>CFBundleIdentifier</key><string>local.dani.FreeBudsMenu</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
